@@ -2,6 +2,7 @@ package com.example.fooddelivery.ui.screen.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -30,7 +31,8 @@ import com.example.fooddelivery.ui.theme.AppTheme
 @Composable
 fun ProductPreviewSection(
     modifier: Modifier = Modifier,
-    state: ProductPreviewState
+    state: ProductPreviewState,
+    onCartClicked: () -> Unit
 ) {
     Box(
         modifier = modifier.height(IntrinsicSize.Max)
@@ -40,6 +42,7 @@ fun ProductPreviewSection(
         )
         Content(
             state = state,
+            onCartClicked = onCartClicked,
             modifier = Modifier
                 .statusBarsPadding()
                 .padding(top = 24.dp)
@@ -64,7 +67,8 @@ private fun ProductBackground(
 @Composable
 private fun Content(
     modifier: Modifier = Modifier,
-    state: ProductPreviewState
+    state: ProductPreviewState,
+    onCartClicked: () -> Unit
 ) {
     ConstraintLayout(
         modifier = modifier.fillMaxWidth()
@@ -73,6 +77,7 @@ private fun Content(
 
         ActionBar(
             headline = state.headline,
+            onCartClicked = onCartClicked,
             modifier = Modifier
                 .padding(horizontal = 19.dp)
                 .constrainAs(actionBar) {
@@ -105,7 +110,8 @@ private fun Content(
 @Composable
 private fun ActionBar(
     modifier: Modifier = Modifier,
-    headline: String
+    headline: String,
+    onCartClicked: () -> Unit
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -117,16 +123,19 @@ private fun ActionBar(
             style = AppTheme.typography.headline,
             color = AppTheme.colors.onSecondarySurface
         )
-        CloseButton()
+        CartButton(onClick = onCartClicked)
     }
 }
 
 @Composable
-private fun CloseButton(
-    modifier: Modifier = Modifier
+private fun CartButton(
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
 ) {
     Surface(
-        modifier = modifier.size(44.dp),
+        modifier = modifier
+            .size(44.dp)
+            .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
         color = AppTheme.colors.actionSurface,
         contentColor = AppTheme.colors.secondarySurface
@@ -136,7 +145,7 @@ private fun CloseButton(
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                painter = painterResource(id = R.drawable.ic_close),
+                painter = painterResource(id = R.drawable.ic_plus), // Temporary cart icon
                 contentDescription = null,
                 modifier = Modifier.size(24.dp)
             )

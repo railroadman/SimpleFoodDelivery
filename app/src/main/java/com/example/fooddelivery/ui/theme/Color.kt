@@ -23,7 +23,9 @@ data class AppColors(
     val actionSurface: Color,
     val onActionSurface: Color,
     val highlightSurface: Color,
-    val onHighlightSurface: Color
+    val onHighlightSurface: Color,
+    val primary: Color,
+    val onPrimary: Color
 )
 
 val LocalAppColors = staticCompositionLocalOf {
@@ -39,7 +41,9 @@ val LocalAppColors = staticCompositionLocalOf {
         actionSurface = Color.Unspecified,
         onActionSurface = Color.Unspecified,
         highlightSurface = Color.Unspecified,
-        onHighlightSurface = Color.Unspecified
+        onHighlightSurface = Color.Unspecified,
+        primary = Color.Unspecified,
+        onPrimary = Color.Unspecified
     )
 }
 
@@ -55,5 +59,7 @@ val extendedColor = AppColors(
     actionSurface = Yellow,
     onActionSurface = Pink,
     highlightSurface = Green,
-    onHighlightSurface = Color.White
+    onHighlightSurface = Color.White,
+    primary = Pink,
+    onPrimary = Color.White
 )

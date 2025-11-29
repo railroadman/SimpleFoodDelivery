@@ -19,14 +19,19 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.fooddelivery.data.ProductFlavorState
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import com.example.fooddelivery.data.ProductFlavorData
 import com.example.fooddelivery.ui.theme.AppTheme
 
 
 @Composable
 fun FlavorSection(
     modifier: Modifier = Modifier,
-    data: List<ProductFlavorState>
+    data: List<ProductFlavorData>,
+    onFlavorClicked: (ProductFlavorData) -> Unit
 ) {
     Column(
         modifier = modifier
@@ -44,6 +49,7 @@ fun FlavorSection(
             data.onEach { item ->
                 ProductFlavorItem(
                     state = item,
+                    onClick = { onFlavorClicked(item) },
                     modifier = Modifier.weight(weight = 1f)
                 )
             }
@@ -76,8 +82,15 @@ private fun SectionHeader(
 @Composable
 private fun ProductFlavorItem(
     modifier: Modifier = Modifier,
-    state: ProductFlavorState
+    state: ProductFlavorData,
+    onClick: () -> Unit
 ) {
+    val borderColor = if (state.isSelected) {
+        AppTheme.colors.primary
+    } else {
+        Color.Transparent
+    }
+
     Box(
         modifier = modifier
             .shadow(
@@ -85,6 +98,13 @@ private fun ProductFlavorItem(
                 spotColor = Color.LightGray,
                 shape = RoundedCornerShape(28.dp)
             )
+            .clip(RoundedCornerShape(28.dp))
+            .border(
+                width = 4.dp,
+                color = borderColor,
+                shape = RoundedCornerShape(28.dp)
+            )
+            .clickable(onClick = onClick)
             .background(
                 shape = RoundedCornerShape(28.dp),
                 color = AppTheme.colors.regularSurface

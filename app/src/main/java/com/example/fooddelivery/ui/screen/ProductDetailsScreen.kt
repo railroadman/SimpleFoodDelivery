@@ -10,14 +10,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
 import com.example.fooddelivery.data.OrderData
 import com.example.fooddelivery.data.OrderState
 import com.example.fooddelivery.data.ProductDescriptionData
-import com.example.fooddelivery.data.ProductFlavorState
-import com.example.fooddelivery.data.ProductFlavorsData
+import com.example.fooddelivery.data.ProductFlavorData
+import com.example.fooddelivery.data.productFlavorsData
 import com.example.fooddelivery.data.ProductNutritionData
 import com.example.fooddelivery.data.ProductNutritionState
 import com.example.fooddelivery.data.ProductPreviewState
@@ -26,34 +33,60 @@ import com.example.fooddelivery.ui.screen.components.OrderActionBar
 import com.example.fooddelivery.ui.screen.components.ProductDescriptionSection
 import com.example.fooddelivery.ui.screen.components.ProductNutritionSection
 import com.example.fooddelivery.ui.screen.components.ProductPreviewSection
+import com.example.fooddelivery.viewmodel.CartViewModel
 
 @Composable
 fun ProductDetailsScreen(
+    navController: NavController,
     modifier: Modifier = Modifier,
     productPreviewState: ProductPreviewState = ProductPreviewState(),
-    productFlavors: List<ProductFlavorState> = ProductFlavorsData,
+    productFlavors: List<ProductFlavorData> = productFlavorsData,
     productNutritionState: ProductNutritionState = ProductNutritionData,
     productDescription: String = ProductDescriptionData,
     orderState: OrderState = OrderData,
-    onAddItemClicked: () -> Unit = {},
-    onRemoveItemClicked: () -> Unit = {},
-    onCheckOutClicked: () -> Unit = {}
+    cartViewModel: CartViewModel = viewModel(),
+    onCartClicked: () -> Unit = {}
 ) {
+    var selectedFlavor by remember { mutableStateOf<ProductFlavorData?>(null) }
+    val flavorsState = remember { mutableStateOf(productFlavors) }
+    var quantity by remember { mutableStateOf(1) }
+
+    val totalPrice = remember(quantity, selectedFlavor) {
+        val basePrice = productPreviewState.price.removePrefix("$").toDoubleOrNull() ?: 0.0
+        val flavorsPrice = selectedFlavor?.price?.removePrefix("+$")?.toDoubleOrNull() ?: 0.0
+        "$" + "%.2f".format((basePrice + flavorsPrice) * quantity)
+    }
+
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.BottomCenter
     ) {
         Content(
             productDescription = productDescription,
-            productFlavors = productFlavors,
+            productFlavors = flavorsState.value,
             productNutritionState = productNutritionState,
             productPreviewState = productPreviewState,
+            onFlavorClicked = { flavor ->
+                selectedFlavor = if (selectedFlavor == flavor) {
+                    null
+                } else {
+                    flavor
+                }
+                flavorsState.value = flavorsState.value.map {
+                    it.copy(isSelected = selectedFlavor == it)
+                }
+            },
+            onCartClicked = onCartClicked
         )
         OrderActionBar(
-            state = orderState,
-            onAddItemClicked = onAddItemClicked,
-            onRemoveItemClicked = onRemoveItemClicked,
-            onCheckOutClicked = onCheckOutClicked,
+            state = orderState.copy(amount = quantity, totalPrice = totalPrice),
+            onAddItemClicked = { quantity++ },
+            onRemoveItemClicked = { if (quantity > 1) quantity-- },
+            onCheckOutClicked = {
+                // Pass the product and all selected flavors to the cart view model
+                cartViewModel.addOrUpdateItem(productPreviewState, listOfNotNull(selectedFlavor), quantity)
+                onCartClicked()
+            },
             modifier = Modifier
                 .navigationBarsPadding()
                 .padding(
@@ -68,9 +101,11 @@ fun ProductDetailsScreen(
 private fun Content(
     modifier: Modifier = Modifier,
     productPreviewState: ProductPreviewState,
-    productFlavors: List<ProductFlavorState>,
+    productFlavors: List<ProductFlavorData>,
     productNutritionState: ProductNutritionState,
-    productDescription: String
+    productDescription: String,
+    onFlavorClicked: (ProductFlavorData) -> Unit,
+    onCartClicked: () -> Unit
 ) {
     val scrollState = rememberScrollState()
 
@@ -78,13 +113,15 @@ private fun Content(
         modifier = modifier.verticalScroll(scrollState)
     ) {
         ProductPreviewSection(
-            state = productPreviewState
+            state = productPreviewState,
+            onCartClicked = onCartClicked
         )
         Spacer(
             modifier = Modifier.height(16.dp)
         )
         FlavorSection(
             data = productFlavors,
+            onFlavorClicked = onFlavorClicked,
             modifier = Modifier.padding(horizontal = 18.dp)
         )
         Spacer(
