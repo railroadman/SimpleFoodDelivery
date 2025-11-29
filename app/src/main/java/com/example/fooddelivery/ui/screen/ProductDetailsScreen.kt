@@ -11,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
@@ -51,10 +52,14 @@ fun ProductDetailsScreen(
     val flavorsState = remember { mutableStateOf(productFlavors) }
     var quantity by remember { mutableStateOf(1) }
 
-    val totalPrice = remember(quantity, selectedFlavors.size) {
-        val basePrice = productPreviewState.price.removePrefix("$").toDoubleOrNull() ?: 0.0
-        val flavorsPrice = selectedFlavors.sumOf { it.price.removePrefix("+$").toDoubleOrNull() ?: 0.0 }
-        "$" + "%.2f".format((basePrice + flavorsPrice) * quantity)
+    val totalPrice by remember(quantity) {
+        derivedStateOf {
+            val basePrice = productPreviewState.price.removePrefix("$").toDoubleOrNull() ?: 0.0
+            val flavorsPrice = selectedFlavors.sumOf {
+                it.price.replace(Regex("^[+$]"), "").toDoubleOrNull() ?: 0.0
+            }
+            "$" + "%.2f".format((basePrice + flavorsPrice) * quantity)
+        }
     }
 
     Box(
