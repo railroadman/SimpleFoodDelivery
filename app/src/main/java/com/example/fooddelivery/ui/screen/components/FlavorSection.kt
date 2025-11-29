@@ -40,18 +40,25 @@ fun FlavorSection(
             title = "Add More Flavor",
             emotion = "\uD83E\uDD29"
         )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            data.onEach { item ->
-                ProductFlavorItem(
-                    state = item,
-                    onClick = { onFlavorClicked(item) },
-                    modifier = Modifier.weight(weight = 1f)
-                )
+            data.chunked(3).forEach { rowItems ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 3.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    rowItems.forEach { item ->
+                        ProductFlavorItem(
+                            state = item,
+                            onClick = { onFlavorClicked(item) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
             }
         }
     }

@@ -47,13 +47,13 @@ fun ProductDetailsScreen(
     cartViewModel: CartViewModel = viewModel(),
     onCartClicked: () -> Unit = {}
 ) {
-    var selectedFlavor by remember { mutableStateOf<ProductFlavorData?>(null) }
+    val selectedFlavors = remember { mutableStateListOf<ProductFlavorData>() }
     val flavorsState = remember { mutableStateOf(productFlavors) }
     var quantity by remember { mutableStateOf(1) }
 
-    val totalPrice = remember(quantity, selectedFlavor) {
+    val totalPrice = remember(quantity, selectedFlavors.size) {
         val basePrice = productPreviewState.price.removePrefix("$").toDoubleOrNull() ?: 0.0
-        val flavorsPrice = selectedFlavor?.price?.removePrefix("+$")?.toDoubleOrNull() ?: 0.0
+        val flavorsPrice = selectedFlavors.sumOf { it.price.removePrefix("+$").toDoubleOrNull() ?: 0.0 }
         "$" + "%.2f".format((basePrice + flavorsPrice) * quantity)
     }
 
@@ -67,13 +67,14 @@ fun ProductDetailsScreen(
             productNutritionState = productNutritionState,
             productPreviewState = productPreviewState,
             onFlavorClicked = { flavor ->
-                selectedFlavor = if (selectedFlavor == flavor) {
-                    null
+                val isSelected = selectedFlavors.any { it.name == flavor.name }
+                if (isSelected) {
+                    selectedFlavors.removeAll { it.name == flavor.name }
                 } else {
-                    flavor
+                    selectedFlavors.add(flavor)
                 }
                 flavorsState.value = flavorsState.value.map {
-                    it.copy(isSelected = selectedFlavor == it)
+                    it.copy(isSelected = selectedFlavors.any { selected -> selected.name == it.name })
                 }
             },
             onCartClicked = onCartClicked
@@ -83,8 +84,7 @@ fun ProductDetailsScreen(
             onAddItemClicked = { quantity++ },
             onRemoveItemClicked = { if (quantity > 1) quantity-- },
             onCheckOutClicked = {
-                // Pass the product and all selected flavors to the cart view model
-                cartViewModel.addOrUpdateItem(productPreviewState, listOfNotNull(selectedFlavor), quantity)
+                cartViewModel.addOrUpdateItem(productPreviewState, selectedFlavors.toList(), quantity)
                 onCartClicked()
             },
             modifier = Modifier

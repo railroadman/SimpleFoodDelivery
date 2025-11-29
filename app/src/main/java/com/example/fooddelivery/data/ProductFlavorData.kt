@@ -25,5 +25,20 @@ val productFlavorsData = listOf(
         imgRes = R.drawable.img_onion,
         name = "Onion",
         price = "$0.28"
+    ),
+    ProductFlavorData(
+        imgRes = R.drawable.img_pickle,
+        name = "Pickles",
+        price = "$3.65"
+    ),
+    ProductFlavorData(
+        imgRes = R.drawable.img_tomato,
+        name = "Tomato slice",
+        price = "$0.45"
+    ),
+    ProductFlavorData(
+        imgRes = R.drawable.img_lettuce,
+        name = "Lettuce",
+        price = "$0.99"
     )
 )
