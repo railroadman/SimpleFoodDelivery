@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -137,17 +138,17 @@ private fun CartButton(
             .size(44.dp)
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
-        color = AppTheme.colors.actionSurface,
-        contentColor = AppTheme.colors.secondarySurface
+        color = Color.Transparent,
+
     ) {
         Box(
             modifier = modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                painter = painterResource(id = R.drawable.ic_plus), // Temporary cart icon
+                painter = painterResource(id = R.drawable.basket), // Temporary cart icon
                 contentDescription = null,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(40.dp)
             )
         }
     }
