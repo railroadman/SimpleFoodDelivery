@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -145,7 +146,7 @@ private fun CartButton(
 ) {
     Surface(
         modifier = modifier
-            .size(44.dp)
+            .size(52.dp)
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
         color = Color.Transparent,
@@ -158,8 +159,12 @@ private fun CartButton(
             BadgedBox(
                 badge = {
                     if (badgeCount > 0) {
-                        Badge {
+                        Badge(
+                            modifier = Modifier.size(30.dp)
+
+                        ) {
                             Text(text = badgeCount.toString())
+
                         }
                     }
                 }
@@ -167,7 +172,7 @@ private fun CartButton(
                 Icon(
                     painter = painterResource(id = R.drawable.basket), // Temporary cart icon
                     contentDescription = null,
-                    modifier = Modifier.size(40.dp)
+                    modifier = Modifier.size(50.dp)
                 )
             }
         }

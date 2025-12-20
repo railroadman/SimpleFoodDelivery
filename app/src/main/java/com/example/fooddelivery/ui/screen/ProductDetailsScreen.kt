@@ -51,10 +51,7 @@ fun ProductDetailsScreen(
     val selectedFlavors = remember { mutableStateListOf<ProductFlavorData>() }
     val flavorsState = remember { mutableStateOf(productFlavors) }
     var quantity by remember { mutableStateOf(1) }
-
-    val totalCartItems = remember(cartViewModel.cartItems) {
-        derivedStateOf { cartViewModel.cartItems.sumOf { it.quantity } }
-    }.value
+    var addToCartClickCount by remember { mutableStateOf(0) }
 
     val totalPrice by remember(quantity) {
         derivedStateOf {
@@ -75,7 +72,7 @@ fun ProductDetailsScreen(
             productFlavors = flavorsState.value,
             productNutritionState = productNutritionState,
             productPreviewState = productPreviewState,
-            badgeCount = totalCartItems,
+            badgeCount = addToCartClickCount,
             onFlavorClicked = { flavor ->
                 val isSelected = selectedFlavors.any { it.name == flavor.name }
                 if (isSelected) {
@@ -98,6 +95,7 @@ fun ProductDetailsScreen(
                 quantity = 1
                 selectedFlavors.clear()
                 flavorsState.value = flavorsState.value.map { it.copy(isSelected = false) }
+                addToCartClickCount++
             },
             modifier = Modifier
                 .navigationBarsPadding()
