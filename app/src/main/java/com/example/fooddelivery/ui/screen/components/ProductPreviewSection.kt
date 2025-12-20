@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,9 +38,7 @@ import com.example.fooddelivery.ui.theme.AppTheme
 @Composable
 fun ProductPreviewSection(
     modifier: Modifier = Modifier,
-    state: ProductPreviewState,
-    badgeCount: Int,
-    onCartClicked: () -> Unit
+    state: ProductPreviewState
 ) {
     Box(
         modifier = modifier.height(IntrinsicSize.Max)
@@ -49,8 +48,6 @@ fun ProductPreviewSection(
         )
         Content(
             state = state,
-            badgeCount = badgeCount,
-            onCartClicked = onCartClicked,
             modifier = Modifier
                 .statusBarsPadding()
                 .padding(top = 24.dp)
@@ -75,9 +72,7 @@ private fun ProductBackground(
 @Composable
 private fun Content(
     modifier: Modifier = Modifier,
-    state: ProductPreviewState,
-    badgeCount: Int,
-    onCartClicked: () -> Unit
+    state: ProductPreviewState
 ) {
     ConstraintLayout(
         modifier = modifier.fillMaxWidth()
@@ -86,8 +81,6 @@ private fun Content(
 
         ActionBar(
             headline = state.headline,
-            badgeCount = badgeCount,
-            onCartClicked = onCartClicked,
             modifier = Modifier
                 .padding(horizontal = 19.dp)
                 .constrainAs(actionBar) {
@@ -120,9 +113,7 @@ private fun Content(
 @Composable
 private fun ActionBar(
     modifier: Modifier = Modifier,
-    headline: String,
-    badgeCount: Int,
-    onCartClicked: () -> Unit
+    headline: String
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -134,7 +125,8 @@ private fun ActionBar(
             style = AppTheme.typography.headline,
             color = AppTheme.colors.onSecondarySurface
         )
-        CartButton(badgeCount = badgeCount, onClick = onCartClicked)
+        // Cart button removed - now handled in ProductDetailsScreen as fixed position
+        Spacer(modifier = Modifier.size(52.dp))
     }
 }
 
