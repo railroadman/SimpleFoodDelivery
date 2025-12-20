@@ -90,7 +90,6 @@ fun ProductDetailsScreen(
             onRemoveItemClicked = { if (quantity > 1) quantity-- },
             onCheckOutClicked = {
                 cartViewModel.addOrUpdateItem(productPreviewState, selectedFlavors.toList(), quantity)
-                onCartClicked()
             },
             modifier = Modifier
                 .navigationBarsPadding()
