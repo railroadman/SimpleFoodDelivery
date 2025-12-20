@@ -52,6 +52,10 @@ fun ProductDetailsScreen(
     val flavorsState = remember { mutableStateOf(productFlavors) }
     var quantity by remember { mutableStateOf(1) }
 
+    val totalCartItems = remember(cartViewModel.cartItems) {
+        derivedStateOf { cartViewModel.cartItems.sumOf { it.quantity } }
+    }.value
+
     val totalPrice by remember(quantity) {
         derivedStateOf {
             val basePrice = productPreviewState.price.removePrefix("$").toDoubleOrNull() ?: 0.0
@@ -71,6 +75,7 @@ fun ProductDetailsScreen(
             productFlavors = flavorsState.value,
             productNutritionState = productNutritionState,
             productPreviewState = productPreviewState,
+            badgeCount = totalCartItems,
             onFlavorClicked = { flavor ->
                 val isSelected = selectedFlavors.any { it.name == flavor.name }
                 if (isSelected) {
@@ -90,6 +95,9 @@ fun ProductDetailsScreen(
             onRemoveItemClicked = { if (quantity > 1) quantity-- },
             onCheckOutClicked = {
                 cartViewModel.addOrUpdateItem(productPreviewState, selectedFlavors.toList(), quantity)
+                quantity = 1
+                selectedFlavors.clear()
+                flavorsState.value = flavorsState.value.map { it.copy(isSelected = false) }
             },
             modifier = Modifier
                 .navigationBarsPadding()
@@ -108,6 +116,7 @@ private fun Content(
     productFlavors: List<ProductFlavorData>,
     productNutritionState: ProductNutritionState,
     productDescription: String,
+    badgeCount: Int,
     onFlavorClicked: (ProductFlavorData) -> Unit,
     onCartClicked: () -> Unit
 ) {
@@ -118,6 +127,7 @@ private fun Content(
     ) {
         ProductPreviewSection(
             state = productPreviewState,
+            badgeCount = badgeCount,
             onCartClicked = onCartClicked
         )
         Spacer(

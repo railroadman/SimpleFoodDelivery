@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Badge
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -29,10 +32,12 @@ import com.example.fooddelivery.R
 import com.example.fooddelivery.data.ProductPreviewState
 import com.example.fooddelivery.ui.theme.AppTheme
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductPreviewSection(
     modifier: Modifier = Modifier,
     state: ProductPreviewState,
+    badgeCount: Int,
     onCartClicked: () -> Unit
 ) {
     Box(
@@ -43,6 +48,7 @@ fun ProductPreviewSection(
         )
         Content(
             state = state,
+            badgeCount = badgeCount,
             onCartClicked = onCartClicked,
             modifier = Modifier
                 .statusBarsPadding()
@@ -69,6 +75,7 @@ private fun ProductBackground(
 private fun Content(
     modifier: Modifier = Modifier,
     state: ProductPreviewState,
+    badgeCount: Int,
     onCartClicked: () -> Unit
 ) {
     ConstraintLayout(
@@ -78,6 +85,7 @@ private fun Content(
 
         ActionBar(
             headline = state.headline,
+            badgeCount = badgeCount,
             onCartClicked = onCartClicked,
             modifier = Modifier
                 .padding(horizontal = 19.dp)
@@ -112,6 +120,7 @@ private fun Content(
 private fun ActionBar(
     modifier: Modifier = Modifier,
     headline: String,
+    badgeCount: Int,
     onCartClicked: () -> Unit
 ) {
     Row(
@@ -124,13 +133,14 @@ private fun ActionBar(
             style = AppTheme.typography.headline,
             color = AppTheme.colors.onSecondarySurface
         )
-        CartButton(onClick = onCartClicked)
+        CartButton(badgeCount = badgeCount, onClick = onCartClicked)
     }
 }
 
 @Composable
 private fun CartButton(
     modifier: Modifier = Modifier,
+    badgeCount: Int = 0,
     onClick: () -> Unit
 ) {
     Surface(
@@ -145,11 +155,21 @@ private fun CartButton(
             modifier = modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
-            Icon(
-                painter = painterResource(id = R.drawable.basket), // Temporary cart icon
-                contentDescription = null,
-                modifier = Modifier.size(40.dp)
-            )
+            BadgedBox(
+                badge = {
+                    if (badgeCount > 0) {
+                        Badge {
+                            Text(text = badgeCount.toString())
+                        }
+                    }
+                }
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.basket), // Temporary cart icon
+                    contentDescription = null,
+                    modifier = Modifier.size(40.dp)
+                )
+            }
         }
     }
 }
