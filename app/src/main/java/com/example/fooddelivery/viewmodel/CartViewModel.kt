@@ -11,12 +11,8 @@ class CartViewModel : ViewModel() {
     val cartItems: List<CartItem> get() = _cartItems
 
     fun addOrUpdateItem(product: ProductPreviewState, flavors: List<ProductFlavorData>, quantity: Int) {
-        val existingItem = _cartItems.find { it.product == product && it.flavors == flavors }
-        if (existingItem != null) {
-            existingItem.quantity = quantity
-        } else {
-            _cartItems.add(CartItem(product, flavors, quantity))
-        }
+        // Always add a new item to the cart (don't update existing ones)
+        _cartItems.add(CartItem(product, flavors, quantity))
     }
 
     fun removeItem(cartItem: CartItem) {

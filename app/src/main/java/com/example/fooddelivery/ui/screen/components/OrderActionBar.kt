@@ -1,6 +1,8 @@
 package com.example.fooddelivery.ui.screen.components
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,12 +20,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.scale
 import com.example.fooddelivery.R
 import com.example.fooddelivery.data.OrderState
 import com.example.fooddelivery.ui.theme.AppTheme
@@ -135,6 +144,34 @@ private fun SelectorButton(
     }
 }
 
+// Animation modifier for click effect
+fun Modifier.clickAnimation(onClick: () -> Unit): Modifier = composed {
+    val scale = remember { Animatable(1f) }
+    var shouldAnimate by remember { mutableStateOf(false) }
+    
+    LaunchedEffect(Unit) {
+        // Reset animation when composable is first launched
+        scale.snapTo(1f)
+    }
+    
+    LaunchedEffect(shouldAnimate) {
+        if (shouldAnimate) {
+            // Animate scale: 1.0 -> 1.1 -> 1.0
+            scale.animateTo(1.1f, animationSpec = tween(durationMillis = 100))
+            scale.animateTo(1.0f, animationSpec = tween(durationMillis = 100))
+            shouldAnimate = false
+        }
+    }
+    
+    this
+        .clickable(onClick = {
+            // Trigger animation on click
+            onClick()
+            shouldAnimate = true
+        })
+        .scale(scale.value)
+}
+
 @Composable
 private fun Cart(
     modifier: Modifier = Modifier,
@@ -142,7 +179,7 @@ private fun Cart(
     onClicked: () -> Unit
 ) {
     Surface(
-        modifier = modifier.clickable(onClick = onClicked),
+        modifier = modifier.clickAnimation(onClick = onClicked),
         color = AppTheme.colors.secondarySurface,
         contentColor = AppTheme.colors.onSecondarySurface,
         shape = RoundedCornerShape(20.dp)
